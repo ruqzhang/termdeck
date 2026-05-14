@@ -1,0 +1,4 @@
+API|~/code/app|npm run dev
+Tests|~/code/app|npm test -- --watch
+Logs|~/code/app|tail -f log/app.log
+Shell|~/code/app|
