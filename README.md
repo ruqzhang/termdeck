@@ -1,72 +1,78 @@
 # termdeck
 
-`termdeck` is a tiny terminal task deck for iTerm2, Ghostty, and any terminal
-that can run `tmux`.
+`termdeck` 是一个轻量的终端任务工作台，适用于 iTerm2、Ghostty，以及任何可以运行 `tmux` 的终端。
 
-It keeps multiple independent terminal tasks in one window, with resizable panes,
-common page templates, and a title bar above every pane showing:
+它把多个彼此独立的终端任务放在同一个窗口里展示。每个任务都有自己的 pane，可以自由调整大小，并且 pane 顶部会显示：
 
-- pane index
-- current working directory
-- a short session summary
+- pane 编号
+- 当前工作目录
+- 当前会话摘要
 
-The implementation is intentionally small: one Bash script on top of `tmux`.
-There is no Electron app, no daemon, and no language runtime to keep in memory.
+实现方式很克制：一个 Bash 脚本，加上 `tmux`。没有 Electron，没有常驻后端，也不依赖 Go/Rust/Node 等运行时，因此内存占用很低。
 
-## Features
+## 功能
 
-- Single-window multi-terminal workspace.
-- Independent shells and commands in every pane.
-- Resizable panes through tmux mouse support or tmux key bindings.
-- Built-in templates:
-  - `grid`: 2x2 four-pane layout
-  - `h2`: left/right split
-  - `v2`: top/bottom split
-  - `single`: one pane
-  - `main`: main pane plus side panes
-- Dynamic pane top border with current directory and summary.
-- Repeatable task specs or a simple task file.
+- 单窗口展示多个 terminal 任务。
+- 每个 pane 都是独立 shell 或独立命令。
+- 支持鼠标拖动调整 pane 大小，也支持原生 tmux resize 快捷键。
+- 内置常用布局模板：
+  - `grid`：四宫格
+  - `h2`：左右双格
+  - `v2`：上下双格
+  - `single`：单 pane
+  - `main`：主 pane 加侧边 pane
+- 每个 terminal 顶部显示当前目录和会话摘要。
+- 支持通过命令行参数或任务文件批量启动多个任务。
 
-## Requirements
+## 安装要求
 
-- macOS or Linux
+- macOS 或 Linux
 - Bash
 - tmux 3.x
 
-On macOS:
+macOS 安装 tmux：
 
 ```sh
 brew install tmux
 ```
 
-## Install
+## 安装
 
-From this repository:
+在仓库目录执行：
 
 ```sh
 ./install.sh
 ```
 
-By default this installs to `~/.local/bin/termdeck`. Make sure that directory is
-on your `PATH`.
+默认安装到：
 
-To install somewhere else:
+```text
+~/.local/bin/termdeck
+```
+
+如果 `~/.local/bin` 不在 `PATH` 中，把下面这行加入你的 shell 配置：
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+也可以指定安装目录：
 
 ```sh
 PREFIX=/usr/local ./install.sh
 ```
 
-## Quick Start
+## 快速开始
 
-Open iTerm2 or Ghostty, then run:
+打开 iTerm2 或 Ghostty，然后运行：
 
 ```sh
 termdeck start work --layout grid
 ```
 
-This creates one tmux session named `work` with a four-pane layout.
+这会创建一个名为 `work` 的四宫格终端工作台。
 
-Start a task deck with commands:
+启动带任务的工作台：
 
 ```sh
 termdeck start app --layout grid \
@@ -76,17 +82,17 @@ termdeck start app --layout grid \
   --task 'Shell|~/code/app|'
 ```
 
-Task format:
+任务格式：
 
 ```text
-summary|working-directory|command
+摘要|工作目录|命令
 ```
 
-If command is empty, the pane opens an interactive shell.
+如果命令为空，则打开一个交互式 shell。
 
-## Task Files
+## 任务文件
 
-Create a file such as `deck.termdeck`:
+可以创建一个任务文件，例如 `deck.termdeck`：
 
 ```text
 API|~/code/app|npm run dev
@@ -95,13 +101,15 @@ Logs|~/code/app|tail -f log/app.log
 Shell|~/code/app|
 ```
 
-Start it:
+启动：
 
 ```sh
 termdeck start app --layout grid --file deck.termdeck
 ```
 
-## Commands
+空行和以 `#` 开头的行会被忽略。
+
+## 常用命令
 
 ```sh
 termdeck start [name] [options]
@@ -113,31 +121,30 @@ termdeck kill <name>
 termdeck doctor
 ```
 
-Useful examples:
+示例：
 
 ```sh
-# Attach to an existing deck
+# 连接到已有工作台
 termdeck attach app
 
-# Change an existing deck to top/bottom split
+# 把已有工作台切换成上下双格
 termdeck layout app v2
 
-# Update the current pane summary from inside a pane
-termdeck summary 'debugging websocket reconnects'
+# 在当前 pane 内更新摘要
+termdeck summary '正在排查 websocket 重连'
 
-# Update a pane summary from outside tmux
-termdeck summary --target app:0.1 'test watcher'
+# 从外部更新指定 pane 的摘要
+termdeck summary --target app:0.1 '测试 watcher'
 
-# List all panes with cwd, summary, and active command
+# 查看所有 pane 的目录、摘要和当前命令
 termdeck list
 ```
 
-## Resizing Panes
+## 调整 pane 大小
 
-`termdeck` enables tmux mouse support, so you can drag pane borders directly in
-iTerm2 or Ghostty.
+`termdeck` 默认开启 tmux 鼠标支持，因此可以在 iTerm2 或 Ghostty 中直接拖动 pane 边框。
 
-Normal tmux resize bindings also work:
+也可以使用 tmux 原生命令：
 
 ```text
 prefix + arrow keys
@@ -147,28 +154,29 @@ prefix + : resize-pane -U 5
 prefix + : resize-pane -D 5
 ```
 
-The default tmux prefix is `Ctrl-b`.
+默认 tmux prefix 是 `Ctrl-b`。
 
-## Why tmux?
+## 为什么基于 tmux
 
-Terminal emulation is complex and easy to get wrong. `termdeck` keeps the hard
-PTY, shell, scrollback, copy mode, mouse, resize, and process isolation behavior
-inside tmux, then adds a small task-oriented layer for templates and pane
-summaries.
+终端模拟、PTY、shell 生命周期、滚动历史、复制模式、鼠标事件和窗口 resize 都很复杂。`termdeck` 不重新实现这些底层能力，而是复用 tmux 的成熟能力，再加一层很小的任务编排：
 
-That makes the tool practical to run every day and keeps memory usage low.
+- 创建固定模板布局
+- 为每个 pane 设置工作目录
+- 为每个 pane 设置摘要
+- 提供统一的启动、连接、切换布局和列表命令
 
-## License
+这样可以保持工具简单、稳定，并且非常省内存。
 
-MIT
+## 开发
 
-## Development
-
-Run the local smoke test:
+运行 smoke test：
 
 ```sh
 ./tests/smoke.sh
 ```
 
-The test uses an isolated tmux server, so it does not touch your normal tmux
-sessions.
+测试会使用隔离的 tmux server，不会影响你平时使用的 tmux session。
+
+## 许可证
+
+MIT
